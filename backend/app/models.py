@@ -18,6 +18,8 @@ class ChatRequest(BaseModel):
     question: str = Field(min_length=1, max_length=1000)
     history: list[ChatTurn] = Field(default_factory=list, max_length=12)
     top_k: int | None = Field(default=None, ge=1, le=12)
+    # Optional free-model choice from /api/models. Validated server-side.
+    model: str | None = Field(default=None, max_length=120)
 
 
 class SourceOut(BaseModel):
@@ -64,6 +66,26 @@ class AnswerResponse(BaseModel):
     followups: list[str] = Field(default_factory=list)
     verification: dict[str, int] = Field(default_factory=dict)
     latency_ms: int = 0
+    # Which model actually answered. None in extractive mode or after a refusal
+    # that never reached a provider.
+    model: str | None = None
+
+
+class ModelInfo(BaseModel):
+    id: str
+    label: str
+    context_window: int | None = None
+    max_output_tokens: int | None = None
+    vision: bool = False
+    tools: bool = False
+    reasoning: bool = False
+
+
+class ModelCatalog(BaseModel):
+    models: list[ModelInfo] = Field(default_factory=list)
+    default: str | None = None
+    source: Literal["provider", "configured"] = "configured"
+    error: str | None = None
 
 
 class HealthResponse(BaseModel):

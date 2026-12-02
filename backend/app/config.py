@@ -34,10 +34,18 @@ class Settings(BaseSettings):
     llm_base_url: str = "https://api.openai.com/v1"
     llm_api_key: str = ""
     llm_model: str = "gpt-4o-mini"
+    # Optional comma-separated fallback chain. The primary model is tried first,
+    # then these in order, but only on transport/model-availability failures.
+    # Only models named here are ever tried: a paid model is never selected
+    # automatically.
+    llm_models: str = ""
     llm_timeout_seconds: float = 120.0
     llm_temperature: float = 0.2
     # Reasoning models spend tokens before answering; a low cap truncates them.
     llm_max_tokens: int = 4000
+    # Local gateways such as 9Router can be run without authentication. When
+    # true, an empty LKY_LLM_API_KEY no longer disables the provider.
+    llm_api_key_optional: bool = False
 
     # --- Retrieval --------------------------------------------------------
     embedding_model: str = "BAAI/bge-small-en-v1.5"
@@ -76,7 +84,20 @@ class Settings(BaseSettings):
 
     @property
     def llm_enabled(self) -> bool:
-        return self.llm_provider != "none" and bool(self.llm_api_key)
+        return self.llm_provider != "none" and (
+            bool(self.llm_api_key) or self.llm_api_key_optional
+        )
+
+    @property
+    def llm_model_chain(self) -> list[str]:
+        """The primary model followed by the configured fallbacks, de-duplicated."""
+        candidates = [self.llm_model, *self.llm_models.split(",")]
+        chain: list[str] = []
+        for candidate in candidates:
+            model = candidate.strip()
+            if model and model not in chain:
+                chain.append(model)
+        return chain
 
     @property
     def index_dir(self) -> Path:
