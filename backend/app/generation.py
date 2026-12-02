@@ -470,6 +470,8 @@ class AnswerEngine:
         if refused:
             documented = []
             interpretation = ""
+            # A refusal cannot carry a confidence verdict about an answer.
+            confidence = "weak"
 
         return AnswerResponse(
             question=question,

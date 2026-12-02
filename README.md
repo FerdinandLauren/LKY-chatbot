@@ -72,8 +72,8 @@ python -m app.cli ingest --rebuild
 The first ingest downloads a ~66 MB ONNX embedding model into `backend/data/models/` and prints:
 
 ```
-12 documents -> 219 chunks
-Index now holds 219 chunks in ...\backend\data\chroma (numpy)
+12 documents -> 217 chunks
+Index now holds 217 chunks in ...\backend\data\chroma (numpy)
 ```
 
 ```powershell
@@ -278,7 +278,7 @@ Runtime on CPU, needs no API key, and keeps the install small enough for a lapto
 persistent store. On some Windows builds its bundled Rust SQLite binding fails to open a database
 file (`SQLITE_CANTOPEN`) even when Python's own `sqlite3` writes fine. Rather than ship a project
 that cannot start, `LKY_VECTOR_BACKEND=auto` probes Chroma once and falls back to an exact cosine
-index persisted as `vectors.npy` + `chunks.jsonl`. At 219 chunks an exact scan is both faster and
+index persisted as `vectors.npy` + `chunks.jsonl`. At 217 chunks an exact scan is both faster and
 exactly reproducible, so this is a platform workaround, not a retrieval-quality downgrade.
 
 **Provider-agnostic LLM over raw `httpx`.** Two wire formats cover essentially every deployment
