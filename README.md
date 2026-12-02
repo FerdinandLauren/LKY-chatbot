@@ -24,7 +24,8 @@ retrieved from the corpus.
 - Runs with **no API key at all** in extractive mode: it still quotes the sources verbatim, it just
   does not synthesise prose.
 
-<!-- screenshot: docs/screenshot.png -->
+<!-- screenshot: docs/screenshots/answer.png -->
+![The LKY Perspective answering a question, with verbatim quotations and the source rail](docs/screenshots/answer.png)
 
 ---
 

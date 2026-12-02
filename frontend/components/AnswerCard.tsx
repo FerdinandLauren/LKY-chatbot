@@ -13,6 +13,19 @@ function sourceNumber(id: string): string {
   return match ? match[1] : id;
 }
 
+/**
+ * Archive text is hard-wrapped, so a verbatim quote can carry newlines
+ * mid-sentence. Reflow for display only; verification already compares
+ * whitespace-normalised text.
+ */
+function reflow(text: string): string {
+  return text
+    .split(/\n\s*\n/)
+    .map((paragraph) => paragraph.replace(/\s*\n\s*/g, " ").trim())
+    .filter(Boolean)
+    .join("\n\n");
+}
+
 function CitationMarkers({
   ids,
   sources,
@@ -156,7 +169,7 @@ export default function AnswerCard({ answer, onCite, onFollowup }: Props) {
                   )}
                   <blockquote className={claim.claim ? "mt-2 border-l-2 border-rule-strong pl-4" : "m-0 border-l-2 border-rule-strong pl-4"}>
                     <p className="font-serif text-[1.03rem] leading-[1.68] text-ink">
-                      &ldquo;{claim.quote}&rdquo;
+                      &ldquo;{reflow(claim.quote)}&rdquo;
                       <CitationMarkers
                         ids={claim.source_ids}
                         sources={answer.sources}

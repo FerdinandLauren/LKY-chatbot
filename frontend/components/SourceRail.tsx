@@ -18,6 +18,19 @@ const TYPE_LABEL: Record<string, string> = {
   "book-excerpt": "Book excerpt",
 };
 
+/**
+ * Archive HTML and PDFs hard-wrap at ~70 characters, so stored text contains
+ * newlines mid-sentence. Collapse single newlines into spaces while keeping
+ * blank lines as paragraph breaks.
+ */
+function reflow(text: string): string {
+  return text
+    .split(/\n\s*\n/)
+    .map((paragraph) => paragraph.replace(/\s*\n\s*/g, " ").trim())
+    .filter(Boolean)
+    .join("\n\n");
+}
+
 export default function SourceRail({ sources, activeId, onSelect, onClose }: Props) {
   const refs = useRef<Record<string, HTMLLIElement | null>>({});
 
@@ -110,7 +123,7 @@ export default function SourceRail({ sources, activeId, onSelect, onClose }: Pro
                 >
                   <div className="overflow-hidden">
                     <p className="excerpt mt-2.5 max-h-56 overflow-y-auto border-l-2 border-rule-strong pl-3 text-[0.76rem] leading-relaxed text-ink-soft">
-                      {source.excerpt}
+                      {reflow(source.excerpt)}
                     </p>
                     <div className="mt-2.5 space-y-1 pl-3">
                       <p className="text-[0.62rem] leading-relaxed text-ink-faint">
