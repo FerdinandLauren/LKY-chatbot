@@ -25,8 +25,14 @@ SKIP_TAGS = {"script", "style", "head", "o:p", "xml", "title"}
 # Lines that are archive boilerplate rather than Lee Kuan Yew's words.
 BOILERPLATE = (
     "singapore government press release",
+    "singapore government press",
     "media division, ministry of information",
+    "media relations division",
+    "ministry of information, communications and the arts,",
+    "ministry of culture",
+    "mita building",
     "36th storey, psa building",
+    "tel:",
     "please check against delivery",
     "embargoed till after delivery",
     "embarged till after delivery",
@@ -37,6 +43,18 @@ BOILERPLATE = (
     "terms of use",
     "last updated",
 )
+
+# A document's real text starts at a title or at a long prose line; everything
+# before it is press-release front matter.
+_TITLE_MARKERS = ("speech by", "address by", "transcript of", "keynote", "statement by")
+
+
+def _looks_like_body_start(line: str) -> bool:
+    lowered = line.lower()
+    if any(lowered.startswith(marker) for marker in _TITLE_MARKERS):
+        return True
+    # Long prose lines are never part of a masthead.
+    return len(line) > 110 and len(line.split()) > 12
 
 
 class _TextExtractor(HTMLParser):
@@ -115,9 +133,21 @@ def clean_text(text: str) -> str:
         lowered = line.lower()
         if any(lowered.startswith(marker) for marker in BOILERPLATE):
             continue
+        if re.fullmatch(r"[_\-=*~\s]{3,}", line):  # separators
+            continue
+        if re.fullmatch(r"\d{1,3}", line):  # stray page numbers
+            continue
         if len(line) <= 2 and not line.isalnum():
             continue
         lines.append(line)
+
+    # Drop the press-release masthead: everything before the speech title or the
+    # first long prose line. Headers in these records wrap across lines, so a
+    # per-line prefix test cannot catch them.
+    for index, line in enumerate(lines[:60]):
+        if line and _looks_like_body_start(line):
+            lines = lines[index:]
+            break
 
     # Collapse runs of blank lines.
     joined = "\n".join(lines)

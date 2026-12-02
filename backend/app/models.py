@@ -52,6 +52,10 @@ class AnswerResponse(BaseModel):
     mode: Literal["llm", "extractive"]
     refused: bool = False
     refusal_reason: str | None = None
+    # "supported": the evidence demonstrably answers the question.
+    # "weak": passages are topically related but the tool cannot confirm they
+    #         answer it. Extractive mode uses this instead of guessing.
+    confidence: Literal["supported", "weak"] = "supported"
     documented: list[DocumentedClaim] = Field(default_factory=list)
     interpretation: str = ""
     uncertainty: str = ""

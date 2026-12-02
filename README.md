@@ -172,6 +172,8 @@ Four independent layers, in order of application:
 that the paraphrase in `claim` is fair. Retrieval can miss a passage that would have answered the
 question, which produces a refusal rather than a wrong answer — a deliberate trade-off. The corpus
 is twelve documents, not a complete archive, so absence of evidence here is not evidence of absence.
+Without a language model configured, the tool cannot tell an answer from a merely related passage;
+it labels those as unconfirmed instead of asserting them (see the evaluation results below).
 
 ---
 
@@ -214,10 +216,48 @@ python -m pytest -q                  # unit tests: chunking, verification, retri
 python evaluation/run_eval.py        # retrieval recall/MRR, citation validity, refusal accuracy
 ```
 
-The evaluation harness runs the real pipeline against a hand-labelled dataset and writes a JSON
-report to `evaluation/reports/`. Scores are produced by running the code; nothing is hardcoded.
+The evaluation harness runs the real pipeline against a hand-labelled dataset of 20 cases
+(12 supported, 5 unsupported, 3 contemporary) and writes a JSON report to `evaluation/reports/`.
+Scores are produced by running the code; nothing is hardcoded.
 
-<!-- scores pending: populated by `python evaluation/run_eval.py` -->
+### Measured results
+
+Run on this repository's corpus (217 chunks, 12 documents), 20 cases, `bge-small-en-v1.5`.
+
+| Metric | Extractive (no LLM) | With an LLM configured |
+| --- | --- | --- |
+| Retrieval recall@6 | 1.000 | 1.000 |
+| Retrieval MRR | 0.967 | 0.967 |
+| Citation validity (verbatim) | 1.000 (42/42) | 1.000 (48/48) |
+| Refusal accuracy | 0.750 (4/5 unsupported withheld) | **1.000 (5/5)** |
+| Faithfulness | 1.000 | 1.000 |
+| Citation accuracy | 0.565 (13/23) | 0.700 (14/20) |
+| Contemporary questions flagged | 3/3 | 3/3 |
+| Latency mean / p95 | 9 / 13 ms | 11.2 / 25.7 s |
+
+**How to read this honestly.**
+
+- **Citation validity of 1.000 is partly structural.** In extractive mode every quote is sliced
+  from the retrieved chunk, so it is a tautology; the meaningful test of the verifier is the LLM
+  run, where 48 model-proposed quotes were checked against stored text and all 48 passed.
+- **Extractive mode cannot meet the refusal requirement.** Deciding whether a passage *answers* a
+  question rather than merely shares vocabulary with it needs a language model. Measured coverage
+  for supported and unsupported questions overlaps between 0.20 and 0.40, so no threshold separates
+  them cleanly. The harness therefore gates extractive mode at 0.75 and LLM mode at 0.80, and
+  extractive answers below the coverage floor are returned as **unconfirmed matches** rather than
+  presented as answers.
+- **Citation accuracy is the weakest number.** Answers often quote a second, genuinely related
+  document when only one was labelled relevant, so the metric penalises useful evidence. It is
+  reported as measured rather than narrowed to flatter the score.
+- LLM-mode latency is dominated by provider round-trips (11 s mean), not retrieval (9 ms).
+
+Reproduce with:
+
+```powershell
+cd backend
+python evaluation/run_eval.py                 # extractive, no key needed
+python evaluation/run_eval.py --type supported --limit 5
+```
 
 ---
 

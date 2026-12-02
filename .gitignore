@@ -15,8 +15,13 @@ backend/data/chroma/
 backend/data/index/
 backend/data/corpus/
 backend/data/models/
-fastembed_cache/
 backend/fastembed_cache/
+backend/pytest-of-*/
+backend/tmp*/
+fastembed_cache/
+
+# TypeScript incremental build state
+*.tsbuildinfo
 
 # Secrets and local config
 .env

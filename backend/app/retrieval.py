@@ -28,7 +28,17 @@ STOPWORDS = {
 
 
 def tokenise(text: str) -> set[str]:
-    return {t for t in TOKEN_RE.findall(text.lower()) if t not in STOPWORDS and len(t) > 2}
+    """Content terms only: possessives are reduced, then stopwords removed.
+
+    The apostrophe is stripped *before* tokenising so "Yew's" becomes "yew" and
+    is caught by the stopword list. Keeping it would leave a guaranteed content
+    token in every question about Lee Kuan Yew, which would defeat the refusal
+    path entirely.
+    """
+    cleaned = text.lower().replace("\u2019", "'")
+    cleaned = re.sub(r"'s\b", "", cleaned)  # possessive -> base word
+    cleaned = cleaned.replace("'", "")
+    return {t for t in TOKEN_RE.findall(cleaned) if t not in STOPWORDS and len(t) > 2}
 
 
 @dataclass

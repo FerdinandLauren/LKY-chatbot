@@ -47,6 +47,7 @@ export default function AnswerCard({ answer, onCite, onFollowup }: Props) {
   const verified = answer.verification?.verified ?? 0;
   const proposed = answer.verification?.proposed ?? 0;
   const rejected = answer.verification?.rejected ?? 0;
+  const weak = answer.confidence === "weak";
 
   if (answer.refused) {
     return (
@@ -101,6 +102,19 @@ export default function AnswerCard({ answer, onCite, onFollowup }: Props) {
 
   return (
     <div className="animate-fade-rise">
+      {weak && (
+        <div className="mb-5 border border-dashed border-interpretive-border bg-interpretive px-3.5 py-3">
+          <p className="text-[0.62rem] uppercase tracking-[0.18em] text-ink-muted">
+            Unconfirmed match
+          </p>
+          <p className="mt-1 text-[0.8rem] leading-relaxed text-ink-soft">
+            These passages are topically related to your question, but nothing in
+            them closely matches what you asked. Treat them as leads to follow in
+            the original record, not as an answer.
+          </p>
+        </div>
+      )}
+
       {answer.contemporary_note && (
         <div className="mb-5 border-l-2 border-accent bg-accent-soft/50 px-3.5 py-2.5">
           <p className="text-[0.62rem] uppercase tracking-[0.18em] text-accent">
@@ -216,6 +230,8 @@ export default function AnswerCard({ answer, onCite, onFollowup }: Props) {
 
       <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-rule pt-3 font-mono text-[0.6rem] uppercase tracking-[0.1em] text-ink-faint">
         <span>{answer.mode === "llm" ? "Model-synthesised" : "Extractive only"}</span>
+        <span aria-hidden>&middot;</span>
+        <span>{weak ? "unconfirmed" : "confirmed"}</span>
         <span aria-hidden>&middot;</span>
         <span>
           {verified}/{proposed || verified} citation{verified === 1 ? "" : "s"} verified

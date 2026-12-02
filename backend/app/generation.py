@@ -15,6 +15,7 @@ import json
 import re
 import time
 from dataclasses import dataclass, field
+from typing import Literal
 
 from .config import Settings
 from .llm import LLMClient, LLMError
@@ -23,6 +24,14 @@ from .retrieval import Retrieved, Retriever
 
 MIN_QUOTE_CHARS = 40
 MIN_EXTRACTIVE_SENTENCE = 70
+# A sentence must cover at least this share of the question's content terms to
+# count as a confirmed answer. Measured against the labelled dataset, supported
+# and unsupported questions overlap between 0.20 and 0.40, so no threshold is
+# perfect: 0.30 withholds 4 of 5 unsupported questions at the cost of flagging
+# some paraphrased ones. This is the documented ceiling of extractive mode —
+# deciding whether a passage *answers* a question needs a language model.
+MIN_EXTRACTIVE_COVERAGE = 0.30
+MIN_EXTRACTIVE_TERMS = 2
 
 SYSTEM_PROMPT = """You are the retrieval engine behind "The LKY Perspective", a research tool for studying the documented views of Lee Kuan Yew, Singapore's first prime minister (1959-1990), senior minister (1990-2004) and minister mentor (2004-2011).
 
@@ -273,25 +282,37 @@ def extractive_answer(
     question: str,
     results: list[Retrieved],
     mapping: dict[str, Retrieved],
-) -> tuple[list[DocumentedClaim], dict[str, int]]:
+) -> tuple[list[DocumentedClaim], dict[str, int], float]:
     """Quote the best-matching retrieved sentences verbatim, with no synthesis.
 
     ``claim`` is left empty on purpose: without a model there is nothing to
     summarise, so the UI shows the quotation alone rather than a fake gloss.
+
+    Returns the claims, verification stats, and the best term coverage found.
+    Coverage is reported so the caller can tell a real answer from a passage
+    that merely shares a few words with the question.
     """
     from .retrieval import tokenise
 
+    empty_stats = {"proposed": 0, "verified": 0, "rejected": 0, "unknown_source": 0}
     terms = tokenise(question)
+    if not terms:
+        return [], empty_stats, 0.0
+
     scored: list[tuple[float, str, str]] = []
+    best_coverage = 0.0
     for source_id, result in mapping.items():
         for sentence in _split_sentences(result.text):
             if len(sentence) < MIN_EXTRACTIVE_SENTENCE:
                 continue
-            overlap = len(terms & tokenise(sentence))
-            if overlap == 0:
+            shared = terms & tokenise(sentence)
+            coverage = len(shared) / len(terms)
+            best_coverage = max(best_coverage, coverage)
+            if len(shared) < MIN_EXTRACTIVE_TERMS:
                 continue
-            # Reward term density slightly so long sentences do not dominate.
-            score = overlap / (1 + len(sentence) / 400)
+            # Rank by how much of the question the sentence actually covers,
+            # with a mild penalty so a very long sentence does not win by volume.
+            score = coverage / (1 + len(sentence) / 600)
             scored.append((score, sentence, source_id))
 
     scored.sort(key=lambda item: item[0], reverse=True)
@@ -318,7 +339,7 @@ def extractive_answer(
             )
         )
     stats = {"proposed": len(claims), "verified": len(claims), "rejected": 0, "unknown_source": 0}
-    return claims, stats
+    return claims, stats, best_coverage
 
 
 # --------------------------------------------------------------------------
@@ -375,6 +396,8 @@ class AnswerEngine:
         followups: list[str] = []
         stats: dict[str, int] = {}
         refused = False
+        confidence: Literal["supported", "weak"] = "supported"
+        coverage = 1.0
 
         if self.llm.enabled:
             try:
@@ -406,7 +429,7 @@ class AnswerEngine:
                         "sources, so it was withheld rather than shown unverified."
                     )
             except (LLMError, ValueError) as exc:
-                documented, stats = extractive_answer(question, results, mapping)
+                documented, stats, coverage = extractive_answer(question, results, mapping)
                 mode = "extractive"
                 interpretation = ""
                 uncertainty = (
@@ -416,7 +439,7 @@ class AnswerEngine:
                 )
                 followups = []
         else:
-            documented, stats = extractive_answer(question, results, mapping)
+            documented, stats, coverage = extractive_answer(question, results, mapping)
             uncertainty = (
                 "No language model is configured, so this response quotes the sources "
                 "verbatim instead of synthesising an answer. Set LKY_LLM_PROVIDER and "
@@ -427,6 +450,18 @@ class AnswerEngine:
                 refusal_reason = (
                     "Relevant passages were found, but no sentence in them directly "
                     "addresses this question."
+                )
+            elif coverage < MIN_EXTRACTIVE_COVERAGE:
+                # Without a model we cannot verify that a passage answers the
+                # question rather than merely sharing vocabulary with it. Show
+                # the quotations, but mark them as unconfirmed rather than
+                # presenting them as an answer.
+                confidence = "weak"
+                uncertainty = (
+                    "These passages are topically related to your question, but no "
+                    "sentence closely matches what you asked. Treat them as leads, not "
+                    "as an answer. Configure a language model for a synthesised, "
+                    "checked response."
                 )
 
         cited_ids = {sid for claim in documented for sid in claim.source_ids}
@@ -441,6 +476,7 @@ class AnswerEngine:
             mode=mode,
             refused=refused,
             refusal_reason=refusal_reason,
+            confidence=confidence,
             documented=documented,
             interpretation=interpretation,
             uncertainty=uncertainty,

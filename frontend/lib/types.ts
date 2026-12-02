@@ -28,6 +28,7 @@ export interface Answer {
   mode: "llm" | "extractive";
   refused: boolean;
   refusal_reason: string | null;
+  confidence: "supported" | "weak";
   documented: DocumentedClaim[];
   interpretation: string;
   uncertainty: string;
