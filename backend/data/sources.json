@@ -1,0 +1,151 @@
+{
+  "corpus_version": "1.0.0",
+  "note": "Curated primary sources. Every entry is a public record published by the National Archives of Singapore (National Library Board). The text is used verbatim; nothing is paraphrased, generated or reconstructed.",
+  "license_note_default": "Public record published by the National Archives of Singapore (National Library Board). Reproduced for non-commercial research and educational reference; copyright in the underlying speeches remains with the publisher.",
+  "documents": [
+    {
+      "doc_id": "lky-1966-09-02-india-banquet",
+      "title": "State banquet speeches by Prime Minister Indira Gandhi and Prime Minister Lee Kuan Yew",
+      "date": "1966-09-02",
+      "venue": "Rashtrapati Bhavan, New Delhi",
+      "publisher": "Ministry of Culture, Singapore",
+      "source_type": "speech",
+      "url": "https://www.nas.gov.sg/archivesonline/data/pdfdoc/lky19660902.pdf",
+      "license_note": "Public record published by the National Archives of Singapore (National Library Board). Reproduced for non-commercial research and educational reference; copyright in the underlying speeches remains with the publisher.",
+      "topic": ["geopolitics", "history", "independence", "non-alignment"],
+      "raw_file": "nas_19660902_india_state_banquet.pdf"
+    },
+    {
+      "doc_id": "lky-1997-11-25-kwangtung",
+      "title": "Speech at the Singapore Kwangtung Hui Kuan 60th Anniversary Dinner",
+      "date": "1997-11-25",
+      "venue": "Neptune Theatre, Singapore",
+      "publisher": "Ministry of Information and the Arts, Singapore",
+      "source_type": "speech",
+      "url": "https://www.nas.gov.sg/archivesonline/data/pdfdoc/1997112503.htm",
+      "license_note": "Public record published by the National Archives of Singapore (National Library Board). Reproduced for non-commercial research and educational reference; copyright in the underlying speeches remains with the publisher.",
+      "topic": ["society", "clan associations", "education", "language"],
+      "raw_file": "nas_1997112503.htm"
+    },
+    {
+      "doc_id": "lky-1999-12-28-sccci",
+      "title": "Speech at the Singapore Chinese Chamber of Commerce and Industry Millennium Celebration Dinner",
+      "date": "1999-12-28",
+      "venue": "Singapore Chinese Chamber of Commerce and Industry",
+      "publisher": "Ministry of Information and the Arts, Singapore",
+      "source_type": "speech",
+      "url": "https://www.nas.gov.sg/archivesonline/data/pdfdoc/1999122802.htm",
+      "license_note": "Public record published by the National Archives of Singapore (National Library Board). Reproduced for non-commercial research and educational reference; copyright in the underlying speeches remains with the publisher.",
+      "topic": ["economics", "business", "globalisation", "china"],
+      "raw_file": "nas_19991228_sccci_millennium.htm"
+    },
+    {
+      "doc_id": "lky-2005-04-04-lky-school",
+      "title": "Keynote address at the official opening of the Lee Kuan Yew School of Public Policy",
+      "date": "2005-04-04",
+      "venue": "Shangri-La Hotel, Singapore",
+      "publisher": "Ministry of Information, Communications and the Arts, Singapore",
+      "source_type": "speech",
+      "url": "https://www.nas.gov.sg/archivesonline/data/pdfdoc/2005040401.htm",
+      "license_note": "Public record published by the National Archives of Singapore (National Library Board). Reproduced for non-commercial research and educational reference; copyright in the underlying speeches remains with the publisher.",
+      "topic": ["governance", "leadership", "public policy", "education"],
+      "raw_file": "nas_20050404_lky_school_public_policy.htm"
+    },
+    {
+      "doc_id": "lky-2005-04-28-ethics",
+      "title": "Address at the Asian Strategy and Leadership Institute World Ethics and Integrity Forum 2005",
+      "date": "2005-04-28",
+      "venue": "Kuala Lumpur, Malaysia",
+      "publisher": "Ministry of Information, Communications and the Arts, Singapore",
+      "source_type": "speech",
+      "url": "https://www.nas.gov.sg/archivesonline/data/pdfdoc/2005042803.htm",
+      "license_note": "Public record published by the National Archives of Singapore (National Library Board). Reproduced for non-commercial research and educational reference; copyright in the underlying speeches remains with the publisher.",
+      "topic": ["integrity", "corruption", "leadership", "governance"],
+      "raw_file": "nas_20050428_world_ethics_integrity.htm"
+    },
+    {
+      "doc_id": "lky-2005-06-02-mandarin",
+      "title": "Speech at the launch of \"Keeping My Mandarin Alive: Lee Kuan Yew's Language Learning Experience\"",
+      "date": "2005-06-02",
+      "venue": "Suntec City, Singapore",
+      "publisher": "Ministry of Information, Communications and the Arts, Singapore",
+      "source_type": "speech",
+      "url": "https://www.nas.gov.sg/archivesonline/data/pdfdoc/2005060202.htm",
+      "license_note": "Public record published by the National Archives of Singapore (National Library Board). Reproduced for non-commercial research and educational reference; copyright in the underlying speeches remains with the publisher.",
+      "topic": ["language", "education", "bilingualism", "culture"],
+      "raw_file": "nas_20050602_mandarin_alive.htm"
+    },
+    {
+      "doc_id": "lky-2005-09-16-bloomberg",
+      "title": "Interview with Bloomberg News (Part II)",
+      "date": "2005-09-16",
+      "venue": "Singapore",
+      "publisher": "Ministry of Information, Communications and the Arts, Singapore",
+      "source_type": "interview",
+      "url": "https://www.nas.gov.sg/archivesonline/data/pdfdoc/2005091602.htm",
+      "license_note": "Public record published by the National Archives of Singapore (National Library Board). Reproduced for non-commercial research and educational reference; copyright in the underlying interview remains with the publisher.",
+      "topic": ["economics", "markets", "china", "geopolitics"],
+      "raw_file": "nas_2005091602.htm"
+    },
+    {
+      "doc_id": "lky-2006-10-19-smu-tate",
+      "title": "Tate Lecture Series address at Southern Methodist University",
+      "date": "2006-10-19",
+      "venue": "Southern Methodist University, Dallas, Texas",
+      "publisher": "Ministry of Information, Communications and the Arts, Singapore",
+      "source_type": "speech",
+      "url": "https://www.nas.gov.sg/archivesonline/data/pdfdoc/20061019990.pdf",
+      "license_note": "Public record published by the National Archives of Singapore (National Library Board). Reproduced for non-commercial research and educational reference; copyright in the underlying speech remains with the publisher.",
+      "topic": ["geopolitics", "leadership", "united states", "china", "terrorism"],
+      "raw_file": "nas_20061019_smu_tate_lecture.pdf"
+    },
+    {
+      "doc_id": "lky-2007-09-04-lks-building",
+      "title": "Speech at the dedication ceremony for the Li Ka Shing Building at the Lee Kuan Yew School of Public Policy",
+      "date": "2007-09-04",
+      "venue": "Lee Kuan Yew School of Public Policy, Singapore",
+      "publisher": "Ministry of Information, Communications and the Arts, Singapore",
+      "source_type": "speech",
+      "url": "https://www.nas.gov.sg/archivesonline/data/pdfdoc/2007090401.htm",
+      "license_note": "Public record published by the National Archives of Singapore (National Library Board). Reproduced for non-commercial research and educational reference; copyright in the underlying speech remains with the publisher.",
+      "topic": ["governance", "education", "philanthropy", "china"],
+      "raw_file": "nas_20070904_lks_dedication.htm"
+    },
+    {
+      "doc_id": "lky-2009-05-11-better-india",
+      "title": "Speech at the launch of Narayana Murthy's \"A Better India: A Better World\"",
+      "date": "2009-05-11",
+      "venue": "1 Mei Chin Road, Singapore",
+      "publisher": "Ministry of Information, Communications and the Arts, Singapore",
+      "source_type": "speech",
+      "url": "https://www.nas.gov.sg/archivesonline/data/pdfdoc/20090519002.htm",
+      "license_note": "Public record published by the National Archives of Singapore (National Library Board). Reproduced for non-commercial research and educational reference; copyright in the underlying speech remains with the publisher.",
+      "topic": ["india", "geopolitics", "economics", "education"],
+      "raw_file": "nas_20090519002.htm"
+    },
+    {
+      "doc_id": "lky-2009-07-01-caas",
+      "title": "Speech at the launch of the new Civil Aviation Authority of Singapore and the Changi Airport Group",
+      "date": "2009-07-01",
+      "venue": "Changi Airport Terminal 3, Singapore",
+      "publisher": "Ministry of Information, Communications and the Arts, Singapore",
+      "source_type": "speech",
+      "url": "https://www.nas.gov.sg/archivesonline/data/pdfdoc/20090708001.htm",
+      "license_note": "Public record published by the National Archives of Singapore (National Library Board). Reproduced for non-commercial research and educational reference; copyright in the underlying speech remains with the publisher.",
+      "topic": ["economics", "infrastructure", "aviation", "competition"],
+      "raw_file": "nas_20090708_caas_launch.htm"
+    },
+    {
+      "doc_id": "lky-2010-09-01-nyt",
+      "title": "Interview with Seth Mydans of the New York Times and International Herald Tribune",
+      "date": "2010-09-01",
+      "venue": "Singapore",
+      "publisher": "Ministry of Information, Communications and the Arts, Singapore",
+      "source_type": "interview",
+      "url": "https://www.nas.gov.sg/archivesonline/data/pdfdoc/20100920006/transcript_of_minister_mentor_lee_kuan_yew.pdf",
+      "license_note": "Public record published by the National Archives of Singapore (National Library Board). Reproduced for non-commercial research and educational reference; copyright in the underlying interview remains with the publisher.",
+      "topic": ["geopolitics", "china", "united states", "leadership", "history"],
+      "raw_file": "nas_nyt_interview_2010.pdf"
+    }
+  ]
+}
