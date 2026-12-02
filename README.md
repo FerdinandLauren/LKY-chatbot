@@ -110,6 +110,8 @@ Every setting is an environment variable prefixed `LKY_`, read from the process 
 | `LKY_LLM_BASE_URL` | `https://api.openai.com/v1` | Provider base URL |
 | `LKY_LLM_API_KEY` | – | API key; unset means extractive mode |
 | `LKY_LLM_MODEL` | `gpt-4o-mini` | Model identifier |
+| `LKY_LLM_MODELS` | – | Optional comma-separated fallback chain, tried only on availability/rate-limit/timeout/5xx failures |
+| `LKY_LLM_API_KEY_OPTIONAL` | `false` | Allow an empty key for a local gateway that does not authenticate |
 | `LKY_LLM_TEMPERATURE` | `0.2` | Sampling temperature |
 | `LKY_LLM_MAX_TOKENS` | `4000` | Response budget; reasoning models need headroom |
 | `LKY_LLM_TIMEOUT_SECONDS` | `120` | Request timeout |
@@ -149,6 +151,26 @@ $env:LKY_LLM_API_KEY="sk-ant-..."
 Because the client speaks the plain chat-completions wire format, Groq, Together, DeepSeek,
 OpenRouter, LM Studio and vLLM all work through the same three variables.
 
+**9Router free models** (local gateway, no paid fallback)
+
+[9Router](https://github.com/decolua/9router) exposes OpenCode Free models under the `oc/`
+namespace at `http://localhost:20128/v1`. Install it with `npm install -g 9router && 9router`,
+connect **OpenCode Free** in the dashboard, then copy the gateway key:
+
+```powershell
+$env:LKY_LLM_PROVIDER="openai"
+$env:LKY_LLM_BASE_URL="http://localhost:20128/v1"
+$env:LKY_LLM_MODEL="oc/deepseek-v4.1-flash-free"
+$env:LKY_LLM_MODELS="oc/hy4-flash-free,oc/mimo-v2.6-flash-free"
+$env:LKY_LLM_API_KEY="sk-..."   # from the 9Router dashboard
+```
+
+The backend lists the live free catalogue at `GET /api/models`, and the chat UI shows a
+model selector. Only `oc/` ids are offered or accepted, so a request cannot switch the app
+to a paid model. If 9Router is down or a model is unavailable, the app degrades to
+extractive mode and says so instead of failing the question. Full setup, verified model
+ids and troubleshooting: [`docs/9ROUTER.md`](docs/9ROUTER.md).
+
 ---
 
 ## How hallucination is controlled
@@ -185,6 +207,7 @@ LKY Chatbot/
 ├── backend/
 │   ├── app/
 │   │   ├── config.py        # LKY_* settings
+│   │   ├── catalog.py       # free-model discovery (/api/models)
 │   │   ├── corpus.py        # HTML/PDF extraction, cleaning, manifest
 │   │   ├── chunking.py      # heading-aware splitter with overlap
 │   │   ├── embeddings.py    # fastembed / bge-small-en-v1.5
