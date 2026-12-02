@@ -51,6 +51,9 @@ export default function ChatShell() {
   const bottomRef = useRef<HTMLDivElement | null>(null);
 
   const latestSources = useMemo(() => {
+    // Bind the rail to the most recent answer *or* refusal. A refusal must
+    // clear the rail; otherwise the previous answer's evidence sits beside a
+    // "no documented answer" card, which reads as if it supported it.
     for (let i = entries.length - 1; i >= 0; i -= 1) {
       const entry = entries[i];
       if (entry.kind === "answer") return entry.answer.sources;

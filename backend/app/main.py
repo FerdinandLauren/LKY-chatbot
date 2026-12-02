@@ -20,7 +20,7 @@ from .generation import AnswerEngine
 from .llm import LLMClient
 from .models import AnswerResponse, ChatRequest, HealthResponse
 from .retrieval import Retriever
-from .store import VectorStore
+from .store import Store, create_store
 
 
 @lru_cache(maxsize=1)
@@ -29,8 +29,8 @@ def get_embedder() -> Embedder:
 
 
 @lru_cache(maxsize=1)
-def get_store() -> VectorStore:
-    return VectorStore(get_settings())
+def get_store() -> Store:
+    return create_store(get_settings())
 
 
 @lru_cache(maxsize=1)

@@ -113,11 +113,14 @@ export default function AnswerCard({ answer, onCite, onFollowup }: Props) {
       )}
 
       {answer.documented.length > 0 && (
-        <section aria-label="Documented statements">
+        <section aria-labelledby={`documented-${answer.latency_ms}`}>
           <div className="flex items-center gap-3">
-            <span className="text-[0.63rem] uppercase tracking-[0.2em] text-ink-muted">
+            <h2
+              id={`documented-${answer.latency_ms}`}
+              className="text-[0.63rem] uppercase tracking-[0.2em] text-ink-muted"
+            >
               Documented
-            </span>
+            </h2>
             <span className="h-px flex-1 bg-rule" aria-hidden />
             <span className="font-mono text-[0.62rem] text-ink-faint">
               {answer.documented.length} quotation
@@ -132,10 +135,12 @@ export default function AnswerCard({ answer, onCite, onFollowup }: Props) {
               );
               return (
                 <figure key={index} className="m-0">
-                  <p className="text-[0.92rem] leading-relaxed text-ink-soft">
-                    {claim.claim}
-                  </p>
-                  <blockquote className="mt-2 border-l-2 border-rule-strong pl-4">
+                  {claim.claim && (
+                    <p className="text-[0.92rem] leading-relaxed text-ink-soft">
+                      {claim.claim}
+                    </p>
+                  )}
+                  <blockquote className={claim.claim ? "mt-2 border-l-2 border-rule-strong pl-4" : "m-0 border-l-2 border-rule-strong pl-4"}>
                     <p className="font-serif text-[1.03rem] leading-[1.68] text-ink">
                       &ldquo;{claim.quote}&rdquo;
                       <CitationMarkers
@@ -160,8 +165,9 @@ export default function AnswerCard({ answer, onCite, onFollowup }: Props) {
       )}
 
       {answer.interpretation && (
-        <section
-          aria-label="AI interpretation"
+        <aside
+          role="note"
+          aria-label="AI interpretation, not a quotation"
           className="mt-6 border border-dashed border-interpretive-border bg-interpretive px-4 py-3.5"
         >
           <p className="flex items-center gap-2 text-[0.62rem] uppercase tracking-[0.18em] text-ink-muted">
@@ -174,7 +180,7 @@ export default function AnswerCard({ answer, onCite, onFollowup }: Props) {
           <p className="mt-2 max-w-prose text-[0.88rem] leading-relaxed text-ink-soft">
             {answer.interpretation}
           </p>
-        </section>
+        </aside>
       )}
 
       {answer.uncertainty && (

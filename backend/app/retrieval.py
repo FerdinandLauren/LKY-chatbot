@@ -14,7 +14,7 @@ from dataclasses import dataclass
 
 from .config import Settings
 from .embeddings import Embedder
-from .store import VectorStore
+from .store import Store
 
 TOKEN_RE = re.compile(r"[a-z0-9']+")
 STOPWORDS = {
@@ -42,7 +42,7 @@ class Retrieved:
 
 
 class Retriever:
-    def __init__(self, settings: Settings, store: VectorStore, embedder: Embedder) -> None:
+    def __init__(self, settings: Settings, store: Store, embedder: Embedder) -> None:
         self.settings = settings
         self.store = store
         self.embedder = embedder
@@ -52,7 +52,7 @@ class Retriever:
         query_vector = self.embedder.embed_query(question)
         # Over-fetch so the lexical blend can promote a chunk the vector pass
         # ranked just outside the cut.
-        hits = self.store.query(query_vector, top_k=max(k * 3, 12))
+        hits = self.store.query(query_vector, top_k=max(k * 4, 24))
 
         question_terms = tokenise(question)
         results: list[Retrieved] = []
@@ -81,7 +81,36 @@ class Retriever:
             )
 
         results.sort(key=lambda r: r.score, reverse=True)
-        return results[:k]
+        return self._diversify(results, k)
+
+    def _diversify(self, ranked: list[Retrieved], k: int) -> list[Retrieved]:
+        """Keep the ranking but cap how many chunks one document can contribute.
+
+        Without this, a single long speech can fill every slot and the answer
+        looks like it comes from one source when the corpus has several. The cap
+        relaxes if there are not enough distinct documents to fill ``k``.
+        """
+        per_doc: dict[str, int] = {}
+        chosen: list[Retrieved] = []
+        cap = 2
+
+        for result in ranked:
+            doc = str(result.metadata.get("doc_id", ""))
+            if per_doc.get(doc, 0) >= cap:
+                continue
+            chosen.append(result)
+            per_doc[doc] = per_doc.get(doc, 0) + 1
+            if len(chosen) >= k:
+                return chosen
+
+        # Backfill from the documents we capped, best-scoring first.
+        for result in ranked:
+            if result in chosen:
+                continue
+            chosen.append(result)
+            if len(chosen) >= k:
+                break
+        return chosen
 
     @staticmethod
     def best_similarity(results: list[Retrieved]) -> float:

@@ -192,8 +192,10 @@ def parse_json_object(raw: str) -> dict:
         try:
             return json.loads(text[start : end + 1])
         except json.JSONDecodeError as exc:
-            raise ValueError(f"model returned malformed JSON: {exc}") from exc
-    raise ValueError("model returned no JSON object")
+            raise ValueError(
+                f"model returned malformed JSON: {exc}; body started {text[start:start + 160]!r}"
+            ) from exc
+    raise ValueError(f"model returned no JSON object; body started {text[:160]!r}")
 
 
 # --------------------------------------------------------------------------
@@ -221,6 +223,7 @@ def verify_claims(
 ) -> tuple[list[DocumentedClaim], VerificationStats]:
     stats = VerificationStats()
     verified: list[DocumentedClaim] = []
+    seen_quotes: set[str] = set()
 
     for entry in proposed:
         if not isinstance(entry, dict):
@@ -238,12 +241,16 @@ def verify_claims(
         if not quote or not quote_is_verbatim(quote, result.text):
             stats.rejected += 1
             continue
-        if not claim:
-            claim = quote
+
+        fingerprint = normalise(quote)[:160]
+        if fingerprint in seen_quotes:
+            stats.rejected += 1
+            continue
+        seen_quotes.add(fingerprint)
 
         verified.append(
             DocumentedClaim(
-                claim=claim,
+                claim=claim or quote,
                 quote=quote,
                 source_ids=[source_id],
                 verified=True,
@@ -267,7 +274,11 @@ def extractive_answer(
     results: list[Retrieved],
     mapping: dict[str, Retrieved],
 ) -> tuple[list[DocumentedClaim], dict[str, int]]:
-    """Quote the best-matching retrieved sentences verbatim, with no synthesis."""
+    """Quote the best-matching retrieved sentences verbatim, with no synthesis.
+
+    ``claim`` is left empty on purpose: without a model there is nothing to
+    summarise, so the UI shows the quotation alone rather than a fake gloss.
+    """
     from .retrieval import tokenise
 
     terms = tokenise(question)
@@ -285,17 +296,22 @@ def extractive_answer(
 
     scored.sort(key=lambda item: item[0], reverse=True)
     claims: list[DocumentedClaim] = []
-    seen_sources: dict[str, int] = {}
+    seen_quotes: set[str] = set()
+    per_source: dict[str, int] = {}
     for _, sentence, source_id in scored:
         if len(claims) >= 4:
             break
-        # At most two quotes per passage keeps the answer readable.
-        if seen_sources.get(source_id, 0) >= 2:
+        fingerprint = normalise(sentence)[:160]
+        if fingerprint in seen_quotes:
             continue
-        seen_sources[source_id] = seen_sources.get(source_id, 0) + 1
+        # At most two quotes per passage keeps the answer readable.
+        if per_source.get(source_id, 0) >= 2:
+            continue
+        seen_quotes.add(fingerprint)
+        per_source[source_id] = per_source.get(source_id, 0) + 1
         claims.append(
             DocumentedClaim(
-                claim=sentence,
+                claim="",
                 quote=sentence,
                 source_ids=[source_id],
                 verified=True,
@@ -396,7 +412,7 @@ class AnswerEngine:
                 uncertainty = (
                     "The language model was unavailable, so this answer is limited to "
                     "verbatim quotations from the sources. "
-                    f"({type(exc).__name__})"
+                    f"({type(exc).__name__}: {str(exc)[:300]})"
                 )
                 followups = []
         else:

@@ -50,7 +50,7 @@ class LLMClient:
     # -- wire formats ------------------------------------------------------
     def _openai(self, system: str, user: str) -> LLMResult:
         url = self.settings.llm_base_url.rstrip("/") + "/chat/completions"
-        payload = {
+        base_payload = {
             "model": self.settings.llm_model,
             "temperature": self.settings.llm_temperature,
             "max_tokens": self.settings.llm_max_tokens,
@@ -58,13 +58,21 @@ class LLMClient:
                 {"role": "system", "content": system},
                 {"role": "user", "content": user},
             ],
-            "response_format": {"type": "json_object"},
         }
         headers = {
             "Authorization": f"Bearer {self.settings.llm_api_key}",
             "Content-Type": "application/json",
         }
-        data = self._post(url, payload, headers)
+
+        # Not every OpenAI-compatible server implements response_format; retry
+        # without it rather than failing the request.
+        try:
+            data = self._post(url, {**base_payload, "response_format": {"type": "json_object"}}, headers)
+        except LLMError as exc:
+            if "response_format" not in str(exc).lower() and "400" not in str(exc):
+                raise
+            data = self._post(url, base_payload, headers)
+
         try:
             text = data["choices"][0]["message"]["content"]
         except (KeyError, IndexError, TypeError) as exc:

@@ -20,7 +20,7 @@ from .embeddings import Embedder
 from .generation import AnswerEngine
 from .llm import LLMClient
 from .retrieval import Retriever
-from .store import VectorStore
+from .store import create_store
 
 MANIFEST = DATA_DIR / "sources.json"
 RAW_DIR = DATA_DIR / "raw"
@@ -41,7 +41,7 @@ def ingest_cmd(rebuild: bool) -> None:
     print(f"{len(docs)} documents -> {len(chunks)} chunks")
 
     embedder = Embedder(settings.embedding_model)
-    store = VectorStore(settings)
+    store = create_store(settings)
     if rebuild:
         print("Clearing existing collection ...")
         store.reset()
@@ -54,13 +54,13 @@ def ingest_cmd(rebuild: bool) -> None:
         vectors = embedder.embed_documents([c.text for c in window])
         written += store.upsert(window, vectors)
         print(f"  indexed {written}/{len(chunks)}", end="\r", flush=True)
-    print(f"\nIndex now holds {store.count()} chunks in {settings.chroma_dir}")
+    print(f"\nIndex now holds {store.count()} chunks in {settings.chroma_dir} ({store.backend})")
 
 
 def status_cmd() -> None:
     settings = get_settings()
     docs = load_corpus(settings.corpus_dir)
-    store = VectorStore(settings)
+    store = create_store(settings)
     payload = {
         "documents": len(docs),
         "words": sum(len(d.text.split()) for d in docs),
@@ -69,6 +69,7 @@ def status_cmd() -> None:
         "llm_provider": settings.llm_provider,
         "llm_configured": settings.llm_enabled,
         "chroma_dir": str(settings.chroma_dir),
+        "vector_backend": store.backend,
     }
     print(json.dumps(payload, indent=2))
 
@@ -76,7 +77,7 @@ def status_cmd() -> None:
 def ask_cmd(question: str, top_k: int | None) -> None:
     settings = get_settings()
     embedder = Embedder(settings.embedding_model)
-    store = VectorStore(settings)
+    store = create_store(settings)
     engine = AnswerEngine(
         settings,
         Retriever(settings, store, embedder),

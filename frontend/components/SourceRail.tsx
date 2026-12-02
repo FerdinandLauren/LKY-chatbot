@@ -109,7 +109,7 @@ export default function SourceRail({ sources, activeId, onSelect, onClose }: Pro
                   }`}
                 >
                   <div className="overflow-hidden">
-                    <p className="excerpt mt-2.5 border-l-2 border-rule-strong pl-3 text-[0.76rem] leading-relaxed text-ink-soft">
+                    <p className="excerpt mt-2.5 max-h-56 overflow-y-auto border-l-2 border-rule-strong pl-3 text-[0.76rem] leading-relaxed text-ink-soft">
                       {source.excerpt}
                     </p>
                     <div className="mt-2.5 space-y-1 pl-3">
@@ -125,7 +125,7 @@ export default function SourceRail({ sources, activeId, onSelect, onClose }: Pro
                         Open the original record
                         <span aria-hidden>&#8599;</span>
                       </a>
-                      <p className="pt-1 text-[0.58rem] leading-relaxed text-ink-faint/80">
+                      <p className="pt-1 text-[0.6rem] leading-relaxed text-ink-muted">
                         {source.license_note}
                       </p>
                     </div>

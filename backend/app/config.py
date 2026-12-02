@@ -34,12 +34,17 @@ class Settings(BaseSettings):
     llm_base_url: str = "https://api.openai.com/v1"
     llm_api_key: str = ""
     llm_model: str = "gpt-4o-mini"
-    llm_timeout_seconds: float = 60.0
+    llm_timeout_seconds: float = 120.0
     llm_temperature: float = 0.2
-    llm_max_tokens: int = 1200
+    # Reasoning models spend tokens before answering; a low cap truncates them.
+    llm_max_tokens: int = 4000
 
     # --- Retrieval --------------------------------------------------------
     embedding_model: str = "BAAI/bge-small-en-v1.5"
+    # "auto"   -> try ChromaDB, fall back to the exact NumPy index
+    # "chroma" -> require ChromaDB
+    # "numpy"  -> exact cosine index, no native dependency
+    vector_backend: str = "auto"
     collection_name: str = "lky_speeches"
     chroma_dir: Path = DATA_DIR / "chroma"
     corpus_dir: Path = DATA_DIR / "corpus"

@@ -12,8 +12,8 @@ module.exports = {
         ink: {
           DEFAULT: "#16181C",
           soft: "#3D4148",
-          muted: "#6B7079",
-          faint: "#9AA0A8",
+          muted: "#4F545C",
+          faint: "#696F77",
         },
         rule: {
           DEFAULT: "#DED8CC",
