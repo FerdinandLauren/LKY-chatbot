@@ -255,6 +255,12 @@ export default function AnswerCard({ answer, onCite, onFollowup }: Props) {
             <span className="text-accent">{rejected} unverifiable dropped</span>
           </>
         )}
+        {answer.model && (
+          <>
+            <span aria-hidden>&middot;</span>
+            <span className="normal-case tracking-normal">{answer.model}</span>
+          </>
+        )}
         <span aria-hidden>&middot;</span>
         <span>{answer.latency_ms} ms</span>
       </div>

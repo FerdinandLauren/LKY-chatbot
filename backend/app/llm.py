@@ -24,6 +24,10 @@ from .config import Settings
 class LLMError(RuntimeError):
     """Raised for transport failures, bad status codes and malformed payloads."""
 
+    def __init__(self, message: str, *, status_code: int | None = None) -> None:
+        super().__init__(message)
+        self.status_code = status_code
+
 
 @dataclass
 class LLMResult:
@@ -40,18 +44,52 @@ class LLMClient:
     def enabled(self) -> bool:
         return self.settings.llm_enabled
 
-    def complete(self, system: str, user: str) -> LLMResult:
+    def complete(self, system: str, user: str, model: str | None = None) -> LLMResult:
+        """Generate one completion, trying the configured fallback chain.
+
+        ``model`` is a per-request choice (already validated against the free
+        namespace). When omitted, the chain is LKY_LLM_MODEL followed by
+        LKY_LLM_MODELS. A model is only skipped for failures that another model
+        could plausibly fix: not-found/unavailable, rate limits, timeouts and
+        5xx responses. Authentication and malformed-request errors are raised
+        immediately.
+        """
         if not self.enabled:
             raise LLMError("no LLM configured")
+
+        chain = [model] if model else self.settings.llm_model_chain
+        last: LLMError | None = None
+        for index, candidate in enumerate(chain):
+            try:
+                return self._complete_with(candidate, system, user)
+            except LLMError as exc:
+                last = exc
+                if index == len(chain) - 1 or not self._may_try_next(exc):
+                    raise
+        raise last or LLMError("no model configured")
+
+    def _complete_with(self, model: str, system: str, user: str) -> LLMResult:
         if self.settings.llm_provider == "anthropic":
-            return self._anthropic(system, user)
-        return self._openai(system, user)
+            return self._anthropic(model, system, user)
+        return self._openai(model, system, user)
+
+    @staticmethod
+    def _may_try_next(exc: LLMError) -> bool:
+        status = exc.status_code
+        if status is not None:
+            if status in {404, 408, 409, 425, 429} or status >= 500:
+                return True
+            if status in {400, 422} and "model" in str(exc).lower():
+                return True
+            return False
+        message = str(exc).lower()
+        return "timed out" in message or "timeout" in message or "connection" in message
 
     # -- wire formats ------------------------------------------------------
-    def _openai(self, system: str, user: str) -> LLMResult:
+    def _openai(self, model: str, system: str, user: str) -> LLMResult:
         url = self.settings.llm_base_url.rstrip("/") + "/chat/completions"
         base_payload = {
-            "model": self.settings.llm_model,
+            "model": model,
             "temperature": self.settings.llm_temperature,
             "max_tokens": self.settings.llm_max_tokens,
             "messages": [
@@ -77,12 +115,12 @@ class LLMClient:
             text = data["choices"][0]["message"]["content"]
         except (KeyError, IndexError, TypeError) as exc:
             raise LLMError(f"unexpected chat-completions payload: {data}") from exc
-        return LLMResult(text=text or "", provider="openai", model=self.settings.llm_model)
+        return LLMResult(text=text or "", provider="openai", model=model)
 
-    def _anthropic(self, system: str, user: str) -> LLMResult:
+    def _anthropic(self, model: str, system: str, user: str) -> LLMResult:
         url = self.settings.llm_base_url.rstrip("/") + "/v1/messages"
         payload = {
-            "model": self.settings.llm_model,
+            "model": model,
             "max_tokens": self.settings.llm_max_tokens,
             "temperature": self.settings.llm_temperature,
             "system": system,
@@ -98,7 +136,7 @@ class LLMClient:
         text = "".join(b.get("text", "") for b in blocks if b.get("type") == "text")
         if not text:
             raise LLMError(f"empty Anthropic response: {data}")
-        return LLMResult(text=text, provider="anthropic", model=self.settings.llm_model)
+        return LLMResult(text=text, provider="anthropic", model=model)
 
     def _post(self, url: str, payload: dict, headers: dict) -> dict:
         try:
@@ -107,7 +145,10 @@ class LLMClient:
         except httpx.HTTPError as exc:
             raise LLMError(f"LLM request failed: {exc}") from exc
         if response.status_code >= 400:
-            raise LLMError(f"LLM returned {response.status_code}: {response.text[:400]}")
+            raise LLMError(
+                f"LLM returned {response.status_code}: {response.text[:400]}",
+                status_code=response.status_code,
+            )
         try:
             return response.json()
         except json.JSONDecodeError as exc:

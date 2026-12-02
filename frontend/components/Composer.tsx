@@ -1,13 +1,23 @@
 "use client";
 
 import { useState } from "react";
+import type { ModelInfo } from "@/lib/types";
 
 interface Props {
   onSubmit: (value: string) => void;
   disabled: boolean;
+  models?: ModelInfo[];
+  model?: string | null;
+  onModelChange?: (id: string) => void;
 }
 
-export default function Composer({ onSubmit, disabled }: Props) {
+export default function Composer({
+  onSubmit,
+  disabled,
+  models = [],
+  model = null,
+  onModelChange,
+}: Props) {
   const [value, setValue] = useState("");
 
   function submit() {
@@ -16,6 +26,8 @@ export default function Composer({ onSubmit, disabled }: Props) {
     onSubmit(trimmed);
     setValue("");
   }
+
+  const known = models.some((entry) => entry.id === model);
 
   return (
     <form
@@ -26,6 +38,30 @@ export default function Composer({ onSubmit, disabled }: Props) {
       }}
     >
       <div className="mx-auto max-w-[820px]">
+        {models.length > 0 && onModelChange ? (
+          <div className="mb-2 flex items-center justify-between gap-3">
+            <label
+              htmlFor="model"
+              className="font-mono text-[0.58rem] uppercase tracking-[0.16em] text-ink-faint"
+            >
+              Model
+            </label>
+            <select
+              id="model"
+              value={model ?? ""}
+              onChange={(event) => onModelChange(event.target.value)}
+              disabled={disabled}
+              className="max-w-[70%] truncate border border-rule bg-paper-raised px-2 py-1 font-mono text-[0.68rem] text-ink-soft focus:border-ink-soft focus:outline-none disabled:opacity-50"
+            >
+              {model && !known ? <option value={model}>{model}</option> : null}
+              {models.map((entry) => (
+                <option key={entry.id} value={entry.id}>
+                  {entry.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : null}
         <label htmlFor="question" className="sr-only">
           Ask about Lee Kuan Yew&apos;s documented views
         </label>

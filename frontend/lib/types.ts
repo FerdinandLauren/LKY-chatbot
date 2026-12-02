@@ -37,6 +37,25 @@ export interface Answer {
   followups: string[];
   verification: Record<string, number>;
   latency_ms: number;
+  /** Model that actually produced the answer, when an LLM was used. */
+  model?: string | null;
+}
+
+export interface ModelInfo {
+  id: string;
+  label: string;
+  context_window: number | null;
+  max_output_tokens: number | null;
+  vision: boolean;
+  tools: boolean;
+  reasoning: boolean;
+}
+
+export interface ModelCatalog {
+  models: ModelInfo[];
+  default: string | null;
+  source: "provider" | "configured";
+  error: string | null;
 }
 
 export interface Health {

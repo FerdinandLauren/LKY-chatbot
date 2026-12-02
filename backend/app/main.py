@@ -13,12 +13,13 @@ from functools import lru_cache
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
+from .catalog import discover_models, resolve_model
 from .config import get_settings
 from .corpus import load_corpus
 from .embeddings import Embedder
 from .generation import AnswerEngine
 from .llm import LLMClient
-from .models import AnswerResponse, ChatRequest, HealthResponse
+from .models import AnswerResponse, ChatRequest, HealthResponse, ModelCatalog
 from .retrieval import Retriever
 from .store import Store, create_store
 
@@ -85,6 +86,16 @@ def health() -> HealthResponse:
     )
 
 
+@app.get("/api/models", response_model=ModelCatalog)
+def models() -> ModelCatalog:
+    """Free models the configured provider currently offers.
+
+    Discovery failure is not an error: the configured chain is returned with a
+    diagnostic so the UI can still offer a working model.
+    """
+    return discover_models(get_settings())
+
+
 @app.post("/api/chat", response_model=AnswerResponse)
 def chat(request: ChatRequest) -> AnswerResponse:
     if get_store().count() == 0:
@@ -93,10 +104,15 @@ def chat(request: ChatRequest) -> AnswerResponse:
             detail="The knowledge base is empty. Run `python -m app.cli ingest` in the backend directory.",
         )
     try:
+        model = resolve_model(get_settings(), request.model)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    try:
         return get_engine().answer(
             request.question.strip(),
             history=request.history,
             top_k=request.top_k,
+            model=model,
         )
     except Exception as exc:  # pragma: no cover - defensive boundary
         raise HTTPException(status_code=500, detail=f"Answer generation failed: {exc}") from exc

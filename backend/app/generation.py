@@ -361,6 +361,7 @@ class AnswerEngine:
         question: str,
         history: list[ChatTurn] | None = None,
         top_k: int | None = None,
+        model: str | None = None,
     ) -> AnswerResponse:
         started = time.perf_counter()
         history = history or []
@@ -398,13 +399,16 @@ class AnswerEngine:
         refused = False
         confidence: Literal["supported", "weak"] = "supported"
         coverage = 1.0
+        answered_model: str | None = None
 
         if self.llm.enabled:
             try:
                 raw = self.llm.complete(
                     SYSTEM_PROMPT,
                     build_user_prompt(question, evidence, history, temporal),
+                    model=model,
                 )
+                answered_model = raw.model
                 payload = parse_json_object(raw.text)
                 proposed = payload.get("documented") or []
                 if not isinstance(proposed, list):
@@ -487,6 +491,7 @@ class AnswerEngine:
             followups=followups,
             verification=stats,
             latency_ms=int((time.perf_counter() - started) * 1000),
+            model=answered_model,
         )
 
     def _sources(

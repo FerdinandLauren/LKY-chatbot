@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ApiError, askQuestion } from "@/lib/api";
-import type { Answer, ChatTurn } from "@/lib/types";
+import { ApiError, askQuestion, getModels } from "@/lib/api";
+import type { Answer, ChatTurn, ModelInfo } from "@/lib/types";
 import AnswerCard from "./AnswerCard";
 import Composer from "./Composer";
 import Header from "./Header";
@@ -48,7 +48,25 @@ export default function ChatShell() {
   const [pending, setPending] = useState<string | null>(null);
   const [activeSource, setActiveSource] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [models, setModels] = useState<ModelInfo[]>([]);
+  const [model, setModel] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    getModels()
+      .then((catalog) => {
+        if (!active) return;
+        setModels(catalog.models);
+        setModel((current) => current ?? catalog.default);
+      })
+      .catch(() => {
+        // Chat still works with the server-side default when discovery fails.
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const latestSources = useMemo(() => {
     // Bind the rail to the most recent answer *or* refusal. A refusal must
@@ -82,7 +100,7 @@ export default function ChatShell() {
       setPending(trimmed);
       setActiveSource(null);
       try {
-        const answer = await askQuestion(trimmed, history);
+        const answer = await askQuestion(trimmed, history, model);
         setEntries((prev) => [...prev, { kind: "answer", id: nextId(), answer }]);
       } catch (error) {
         const message =
@@ -94,7 +112,7 @@ export default function ChatShell() {
         setPending(null);
       }
     },
-    [history, pending],
+    [history, pending, model],
   );
 
   const handleCite = useCallback((id: string) => {
@@ -169,7 +187,13 @@ export default function ChatShell() {
             </div>
           </div>
 
-          <Composer onSubmit={submit} disabled={pending !== null} />
+          <Composer
+            onSubmit={submit}
+            disabled={pending !== null}
+            models={models}
+            model={model}
+            onModelChange={setModel}
+          />
         </main>
 
         <div className="hidden w-[360px] shrink-0 border-l border-rule bg-paper xl:w-[400px] lg:block">
